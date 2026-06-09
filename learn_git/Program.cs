@@ -1,17 +1,18 @@
-using Scalar.AspNetCore; //添加此行在第1行
+//last_update:當天日期:20260609
+using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-//last_date 2026/06/09
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.MapScalarApiReference();//添加此行在第13行
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
@@ -35,9 +36,37 @@ app.MapGet("/weatherforecast", () =>
 })
 .WithName("GetWeatherForecast");
 
+app.MapGet("/currenttime", () =>
+{
+    var now = DateTime.Now;
+    var utcNow = DateTime.UtcNow;
+    
+    var timeInfo = new CurrentTimeInfo(
+        LocalTime: now,
+        UtcTime: utcNow,
+        TimeZone: TimeZoneInfo.Local.DisplayName,
+        UnixTimestamp: DateTimeOffset.Now.ToUnixTimeSeconds(),
+        DayOfWeek: now.DayOfWeek.ToString(),
+        DayOfYear: now.DayOfYear
+    );
+    
+    return timeInfo;
+})
+.WithName("GetCurrentTime")
+.WithDescription("取得當前時間資訊，包含本地時間、UTC 時間、時區等");
+
 app.Run();
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {
     public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
 }
+
+record CurrentTimeInfo(
+    DateTime LocalTime,
+    DateTime UtcTime,
+    string TimeZone,
+    long UnixTimestamp,
+    string DayOfWeek,
+    int DayOfYear
+);
